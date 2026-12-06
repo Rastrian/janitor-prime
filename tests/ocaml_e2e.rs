@@ -26,33 +26,14 @@
 #![cfg(feature = "lang-ocaml")]
 
 use std::path::Path;
-use std::process::Command;
 
 use serde_json::Value;
-
-fn bin() -> &'static str {
-    env!("CARGO_BIN_EXE_janitor")
-}
+mod common;
+use common::janitor;
 
 /// One `janitor` invocation in `dir` (env-isolated so this machine's XDG
 /// config cannot leak into the global-layer assertions). Every payload on
 /// stdout is a `janitor.v1` envelope — asserted once, for every command.
-fn janitor(dir: &Path, args: &[&str]) -> (Option<i32>, Value) {
-    let out = Command::new(bin())
-        .current_dir(dir)
-        .env("XDG_CONFIG_HOME", dir.join("xdg-absent"))
-        .args(args)
-        .output()
-        .expect("binary runs");
-    let stdout = String::from_utf8_lossy(&out.stdout);
-    let envelope: Value = serde_json::from_str(&stdout).unwrap_or(Value::Null);
-    assert_eq!(
-        envelope["schema"], "janitor.v1",
-        "every stdout payload is a versioned envelope: {stdout}"
-    );
-    (out.status.code(), envelope)
-}
-
 /// Copy the bundled ocaml fixture repo into a fresh tempdir.
 fn fixture_repo() -> tempfile::TempDir {
     let tmp = tempfile::tempdir().expect("tempdir");

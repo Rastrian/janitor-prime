@@ -20,35 +20,13 @@
 //! third, newer fact to make the oldest pair compressible. Real agents
 //! write that note; the loop reads the same either way.
 
-use std::path::Path;
-use std::process::Command;
-
-use serde_json::Value;
-
-fn bin() -> &'static str {
-    env!("CARGO_BIN_EXE_janitor")
-}
+mod common;
+use common::janitor;
 
 /// One `janitor` invocation in `dir` (env-isolated so this machine's XDG
 /// config cannot leak into the global-layer assertions). Every payload on
 /// stdout is a `janitor.v1` envelope — that much is asserted here, once,
 /// for every single command of the session.
-fn janitor(dir: &Path, args: &[&str]) -> (Option<i32>, Value) {
-    let out = Command::new(bin())
-        .current_dir(dir)
-        .env("XDG_CONFIG_HOME", dir.join("xdg-absent"))
-        .args(args)
-        .output()
-        .expect("binary runs");
-    let stdout = String::from_utf8_lossy(&out.stdout);
-    let envelope: Value = serde_json::from_str(&stdout).unwrap_or(Value::Null);
-    assert_eq!(
-        envelope["schema"], "janitor.v1",
-        "every stdout payload is a versioned envelope: {stdout}"
-    );
-    (out.status.code(), envelope)
-}
-
 /// The budget the budgeted wake runs under. Sized for this session's fact
 /// texts: their raw total sits well above it (the gate must fire), and the
 /// settled layout — one summary over the oldest pair plus the newest raw
@@ -246,26 +224,7 @@ fn v01_agent_loop_is_the_definition_of_done() {
     );
 
     // --- nap loop settle: act on each request until wake answers ----------
-    let mut guard = 0;
-    let settled = loop {
-        guard += 1;
-        assert!(guard < 32, "the nap loop must converge");
-        let (_, plan) = janitor(dir, &["nap"]);
-        if plan["data"]["pending"] == false {
-            break janitor(dir, &["wake", "--budget", &BUDGET.to_string()]);
-        }
-        let slot = plan["data"]["request"]["slot"]
-            .as_str()
-            .expect("actionable slot")
-            .to_owned();
-        let text = format!("{slot}: the early anchored facts, compressed");
-        let (code, done) = janitor(dir, &["nap", "--slot", &slot, "--text", &text]);
-        assert_eq!(code, Some(0), "{done}");
-        let (code, woke) = janitor(dir, &["wake", "--budget", &BUDGET.to_string()]);
-        if code == Some(0) {
-            break (Some(0), woke);
-        }
-    };
+    let settled = common::settle_nap(dir, BUDGET);
 
     // --- final wake fits: complete, inside the budget, coarsened + raw ----
     assert_eq!(settled.0, Some(0), "wake answers after settling");
