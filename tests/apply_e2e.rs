@@ -17,10 +17,8 @@ use janitor_prime::ast::parse::parse_snapshot;
 use janitor_prime::error::{JanitorError, VfsError};
 use janitor_prime::orchestrator::Session;
 use janitor_prime::scan::ScanParams;
-
-fn bin() -> &'static str {
-    env!("CARGO_BIN_EXE_janitor")
-}
+mod common;
+use common::bin;
 
 /// One `janitor apply` invocation over an inline payload, under a pinned
 /// rayon thread count; returns (exit code, stdout).

@@ -10,10 +10,8 @@ use std::path::Path;
 use std::process::Command;
 
 use serde_json::Value;
-
-fn bin() -> &'static str {
-    env!("CARGO_BIN_EXE_janitor")
-}
+mod common;
+use common::bin;
 
 /// One `janitor` invocation in `dir` (env-isolated: the XDG override
 /// cannot leak this machine's config into the global-layer assertions).
