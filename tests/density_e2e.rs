@@ -9,10 +9,8 @@ use std::path::Path;
 use std::process::Command;
 
 use serde_json::Value;
-
-fn bin() -> &'static str {
-    env!("CARGO_BIN_EXE_janitor")
-}
+mod common;
+use common::bin;
 
 fn janitor(dir: &Path, args: &[&str]) -> (Option<i32>, Value) {
     let out = Command::new(bin())

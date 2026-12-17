@@ -31,10 +31,8 @@ use std::path::Path;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 
 use serde_json::{Value, json};
-
-fn bin() -> &'static str {
-    env!("CARGO_BIN_EXE_janitor")
-}
+mod common;
+use common::bin;
 
 /// The fixture every session scans: one rust function whose name a
 /// `(capture @fn …)` rule finds, exactly as in tests/v01_acceptance.rs.
