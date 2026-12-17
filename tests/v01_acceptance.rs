@@ -23,10 +23,6 @@
 mod common;
 use common::janitor;
 
-/// One `janitor` invocation in `dir` (env-isolated so this machine's XDG
-/// config cannot leak into the global-layer assertions). Every payload on
-/// stdout is a `janitor.v1` envelope — that much is asserted here, once,
-/// for every single command of the session.
 /// The budget the budgeted wake runs under. Sized for this session's fact
 /// texts: their raw total sits well above it (the gate must fire), and the
 /// settled layout — one summary over the oldest pair plus the newest raw

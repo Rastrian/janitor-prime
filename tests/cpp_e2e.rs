@@ -44,9 +44,6 @@ use serde_json::Value;
 mod common;
 use common::janitor;
 
-/// One `janitor` invocation in `dir` (env-isolated so this machine's XDG
-/// config cannot leak into the global-layer assertions). Every payload on
-/// stdout is a `janitor.v1` envelope — asserted once, for every command.
 /// Copy the bundled cpp fixture module into a fresh tempdir.
 fn fixture_repo() -> tempfile::TempDir {
     let tmp = tempfile::tempdir().expect("tempdir");
