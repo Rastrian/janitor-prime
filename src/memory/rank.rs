@@ -179,18 +179,7 @@ pub fn scored_first(a: &Scored, b: &Scored) -> std::cmp::Ordering {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn fact(id: u64, text: &str) -> FactRecord {
-        FactRecord {
-            v: 1,
-            id,
-            ts: "2026-09-18T00:00:00Z".to_owned(),
-            ptr: None,
-            text: text.to_owned(),
-            flags: Vec::new(),
-            confidence: None,
-        }
-    }
+    use crate::memory::test_support::fact;
 
     /// Runs, lowercasing, and the ≥ 2-char floor: punctuation and any
     /// other non-alphanumeric char breaks runs, single-char runs drop,

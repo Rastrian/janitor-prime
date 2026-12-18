@@ -51,6 +51,9 @@ pub mod rank;
 pub mod tree_store;
 pub mod wake;
 
+#[cfg(test)]
+mod test_support;
+
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// The local memory directory name (always under the process working
