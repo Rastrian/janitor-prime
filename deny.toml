@@ -41,6 +41,14 @@ allow = [
     "ISC",
     "Unicode-3.0",
     "Zlib",
+    "LicenseRef-MITNC-1.0",
+]
+
+[[licenses.clarify]]
+crate = "janitor-prime"
+expression = "LicenseRef-MITNC-1.0"
+license-files = [
+    { path = "LICENSE", hash = 0x863e84db },
 ]
 
 [bans]

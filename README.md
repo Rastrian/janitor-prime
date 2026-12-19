@@ -1,5 +1,7 @@
 # janitor-prime
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 **A deterministic refactoring engine, transactional edit layer, and persistent
 memory for autonomous coding agents — in one statically-linked Rust binary.**
 
@@ -330,7 +332,7 @@ the workspace/no-traversal rules: [docs/MCP.md](docs/MCP.md).
 
 ## License
 
-Dual-licensed under [MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE).
+Licensed under [MITNC-1.0](https://github.com/the-shop/mitnc) — MIT + NO CLAUDE.
 Credits and provenance in [NOTICE](NOTICE) — the memory design is inspired by
 Victor Taelin's OptMem (ideas and formats only; that project ships no
 license, so no code is copied), and the staged-edit pipeline shape is

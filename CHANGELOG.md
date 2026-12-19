@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+### Changed
+- License: adopted MITNC-1.0 (MIT + NO CLAUDE — MIT-style terms for
+  everyone except Anthropic, PBC), replacing the MIT OR Apache-2.0 dual
+  license. `LICENSE-APACHE`/`LICENSE-MIT` removed in favor of a single
+  `LICENSE`; `Cargo.toml` now uses `license-file`. cargo-deny gets a
+  clarification pinning `LicenseRef-MITNC-1.0` to the LICENSE file hash.
+
 ### Added
 - **C++ promotion lane (docs/PROMOTION.md C1-C6)** — cpp is the first
   language promoted through the full measurable checklist. Pin
