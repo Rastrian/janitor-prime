@@ -29,9 +29,8 @@
 
 use std::path::Path;
 
-use serde_json::Value;
 mod common;
-use common::janitor;
+use common::{capture, copy_tree, find_all, janitor};
 
 /// Copy the bundled go fixture module into a fresh tempdir.
 fn fixture_repo() -> tempfile::TempDir {
@@ -39,31 +38,6 @@ fn fixture_repo() -> tempfile::TempDir {
     let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/go");
     copy_tree(&src, tmp.path()).expect("fixture module copies");
     tmp
-}
-
-fn copy_tree(src: &Path, dst: &Path) -> std::io::Result<()> {
-    std::fs::create_dir_all(dst)?;
-    for entry in std::fs::read_dir(src)? {
-        let entry = entry?;
-        let from = entry.path();
-        if from.is_dir() {
-            copy_tree(&from, &dst.join(entry.file_name()))?;
-        } else {
-            std::fs::copy(&from, dst.join(entry.file_name()))?;
-        }
-    }
-    Ok(())
-}
-
-/// Byte offsets of every occurrence of `needle` in `file` (ascending).
-fn find_all(file: &Path, needle: &[u8]) -> Vec<usize> {
-    let bytes = std::fs::read(file).expect("read file");
-    bytes
-        .windows(needle.len())
-        .enumerate()
-        .filter(|(_, window)| *window == needle)
-        .map(|(at, _)| at)
-        .collect()
 }
 
 /// The budget the budgeted wake runs under (v0.1 loop shape: the raw
@@ -77,17 +51,6 @@ const INSERTED_ABOVE: &[u8] =
 
 const SCAN_RULE: &str =
     "(under function_declaration (seq (capture @fn identifier) parameter_list))";
-
-/// The capture report row for `symbol`, from one match.
-fn capture(match_value: &Value, symbol: &str) -> Value {
-    match_value["captures"]
-        .as_array()
-        .expect("captures")
-        .iter()
-        .find(|c| c["symbol"] == symbol)
-        .cloned()
-        .unwrap_or(Value::Null)
-}
 
 #[test]
 fn go_agent_loop_is_the_definition_of_done() {

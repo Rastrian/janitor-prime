@@ -50,6 +50,8 @@ use std::path::Path;
 use janitor_prime::orchestrator::Session;
 use janitor_prime::scan::ScanParams;
 
+mod common;
+
 /// (rule, curated snippet, strict, skip, name) — hand-computed ground
 /// truth, straight from the tree shapes dumped while authoring the
 /// corpus. Patterns 2 and 3 agree across modes (no comments inside the
@@ -198,7 +200,7 @@ fn kp6_elixir_corpus_divergence_table() {
 /// be re-measured.
 #[test]
 fn elixir_trivia_shapes_are_measured() {
-    use janitor_prime::ast::ffi_shim::{self, Node};
+    use janitor_prime::ast::ffi_shim;
     use janitor_prime::ast::lang::LangRegistry;
 
     let source = "defmodule Probe do\n  @spec add(integer(), integer()) :: integer()\n  def add(a, b), do: a + b\n\n  # between successive clauses of the same head\n  def add(a, b, c) do\n    a + b + c\n  end\nend\n";
@@ -208,18 +210,8 @@ fn elixir_trivia_shapes_are_measured() {
     let tree = ffi_shim::parse_bytes(&mut parser, source.as_bytes(), None).expect("tree parses");
     assert!(!tree.root_node().has_error(), "probe source parses clean");
 
-    fn named_kinds(node: Node<'_>) -> Vec<String> {
-        let mut cursor = node.walk();
-        node.children(&mut cursor)
-            .filter(|child| child.is_named())
-            .map(|child| child.kind().to_owned())
-            .collect()
-    }
-    fn child_of_kind<'a>(node: Node<'a>, kind: &str) -> Option<Node<'a>> {
-        let mut cursor = node.walk();
-        node.children(&mut cursor)
-            .find(|child| child.is_named() && child.kind() == kind)
-    }
+    use common::child_of_kind;
+    use common::named_kinds;
 
     // source > call(defmodule) > do_block: the module suite, with the
     // attributes, def clauses and comment as DIRECT named children —

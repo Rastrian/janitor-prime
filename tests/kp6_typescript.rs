@@ -48,6 +48,8 @@ use std::path::Path;
 use janitor_prime::orchestrator::Session;
 use janitor_prime::scan::ScanParams;
 
+mod common;
+
 /// (rule, curated snippet, strict, skip, name) — hand-computed ground
 /// truth, straight from the tree shapes dumped while authoring the
 /// corpus. Each snippet contains the idiom once clean and once with a
@@ -216,13 +218,7 @@ fn typescript_trivia_shapes_are_measured() {
     use janitor_prime::ast::ffi_shim::{self, Node};
     use janitor_prime::ast::lang::LangRegistry;
 
-    fn named_kinds(node: Node<'_>) -> Vec<String> {
-        let mut cursor = node.walk();
-        node.children(&mut cursor)
-            .filter(|child| child.is_named())
-            .map(|child| child.kind().to_owned())
-            .collect()
-    }
+    use common::named_kinds;
 
     fn find_kind<'t>(root: Node<'t>, kind: &str) -> Option<Node<'t>> {
         let mut stack = vec![root];
