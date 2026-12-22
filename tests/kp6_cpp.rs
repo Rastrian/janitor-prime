@@ -54,6 +54,8 @@ use std::path::Path;
 use janitor_prime::orchestrator::Session;
 use janitor_prime::scan::ScanParams;
 
+mod common;
+
 /// (rule, curated snippet, strict, skip, name) — hand-computed ground
 /// truth, straight from the tree shapes dumped while authoring the
 /// corpus. Each snippet contains the idiom once clean and once with a
@@ -297,13 +299,7 @@ fn cpp_trivia_shapes_are_measured() {
     let tree = ffi_shim::parse_bytes(&mut parser, source.as_bytes(), None).expect("tree parses");
     assert!(!tree.root_node().has_error(), "probe source parses clean");
 
-    fn named_kinds(node: Node<'_>) -> Vec<String> {
-        let mut cursor = node.walk();
-        node.children(&mut cursor)
-            .filter(|child| child.is_named())
-            .map(|child| child.kind().to_owned())
-            .collect()
-    }
+    use common::named_kinds;
     fn find<'a>(node: Node<'a>, kind: &str) -> Option<Node<'a>> {
         if node.kind() == kind {
             return Some(node);

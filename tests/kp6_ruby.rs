@@ -48,6 +48,8 @@ use std::path::Path;
 use janitor_prime::orchestrator::Session;
 use janitor_prime::scan::ScanParams;
 
+mod common;
+
 /// (rule, curated snippet, strict, skip, name) — hand-computed ground
 /// truth, straight from the tree shapes dumped while authoring the
 /// corpus. Pattern 3's zero row is the point: blocks are structurally
@@ -194,7 +196,7 @@ fn kp6_ruby_corpus_divergence_table() {
 /// changes any of this, the trivia table must be re-measured.
 #[test]
 fn ruby_trivia_shapes_are_measured() {
-    use janitor_prime::ast::ffi_shim::{self, Node};
+    use janitor_prime::ast::ffi_shim;
     use janitor_prime::ast::lang::LangRegistry;
 
     let source = "def render\n  text = <<~SQL\n    select 1\n  SQL\n  text\nend\n";
@@ -204,13 +206,7 @@ fn ruby_trivia_shapes_are_measured() {
     let tree = ffi_shim::parse_bytes(&mut parser, source.as_bytes(), None).expect("tree parses");
     assert!(!tree.root_node().has_error(), "probe source parses clean");
 
-    fn named_kinds(node: Node<'_>) -> Vec<String> {
-        let mut cursor = node.walk();
-        node.children(&mut cursor)
-            .filter(|child| child.is_named())
-            .map(|child| child.kind().to_owned())
-            .collect()
-    }
+    use common::named_kinds;
 
     // method > body_statement: [assignment, heredoc_body, identifier] —
     // the heredoc body parks BETWEEN statements as a named extra.
@@ -273,13 +269,7 @@ fn ruby_trivia_shapes_are_measured() {
     );
     let do_call = body.named_child(0).expect("first call");
     assert_eq!(do_call.kind(), "call");
-    // A receiver call's named children are receiver, method, block —
-    // find the block by kind rather than by position.
-    fn child_of_kind<'a>(node: Node<'a>, kind: &str) -> Option<Node<'a>> {
-        let mut cursor = node.walk();
-        node.children(&mut cursor)
-            .find(|child| child.is_named() && child.kind() == kind)
-    }
+    use common::child_of_kind;
     let inner = child_of_kind(do_call, "do_block").expect("call's do_block child");
     assert_eq!(
         child_of_kind(inner, "body_statement").map(|n| n.kind().to_owned()),

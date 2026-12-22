@@ -52,6 +52,8 @@ use std::path::Path;
 use janitor_prime::orchestrator::Session;
 use janitor_prime::scan::ScanParams;
 
+mod common;
+
 /// (rule, curated snippet, strict, skip, name) — hand-computed ground
 /// truth, straight from the tree shapes dumped while authoring the
 /// corpus. Each snippet contains the idiom once clean and once with a
@@ -216,7 +218,7 @@ fn kp6_go_corpus_divergence_table() {
 /// upgrade changes any of this, the trivia table must be re-measured.
 #[test]
 fn go_trivia_shapes_are_measured() {
-    use janitor_prime::ast::ffi_shim::{self, Node};
+    use janitor_prime::ast::ffi_shim;
     use janitor_prime::ast::lang::LangRegistry;
 
     let source = "package a\n\nimport (\n\t\"fmt\"\n\t// note\n\t\"strings\"\n)\n\ntype T struct {\n\tA int\n\t// group\n\tB int\n}\n\nfunc f(ok bool) {\n\tif ok /* why */ {\n\t\t_ = 1\n\t}\n}\n\ntype C int\n\nfunc (c C) /* role */ Name() {}\n";
@@ -226,13 +228,7 @@ fn go_trivia_shapes_are_measured() {
     let tree = ffi_shim::parse_bytes(&mut parser, source.as_bytes(), None).expect("tree parses");
     assert!(!tree.root_node().has_error(), "probe source parses clean");
 
-    fn named_kinds(node: Node<'_>) -> Vec<String> {
-        let mut cursor = node.walk();
-        node.children(&mut cursor)
-            .filter(|child| child.is_named())
-            .map(|child| child.kind().to_owned())
-            .collect()
-    }
+    use common::named_kinds;
 
     // Every comment-class named kind in the whole tree is `comment` —
     // line comments (`// note`), block comments (`/* why */`, `/* role

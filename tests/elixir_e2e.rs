@@ -35,7 +35,7 @@ use std::path::Path;
 
 use serde_json::Value;
 mod common;
-use common::janitor;
+use common::{capture, copy_tree, find_all, janitor};
 
 /// Copy the bundled elixir fixture repo into a fresh tempdir.
 fn fixture_repo() -> tempfile::TempDir {
@@ -45,47 +45,11 @@ fn fixture_repo() -> tempfile::TempDir {
     tmp
 }
 
-fn copy_tree(src: &Path, dst: &Path) -> std::io::Result<()> {
-    std::fs::create_dir_all(dst)?;
-    for entry in std::fs::read_dir(src)? {
-        let entry = entry?;
-        let from = entry.path();
-        if from.is_dir() {
-            copy_tree(&from, &dst.join(entry.file_name()))?;
-        } else {
-            std::fs::copy(&from, dst.join(entry.file_name()))?;
-        }
-    }
-    Ok(())
-}
-
-/// Byte offsets of every occurrence of `needle` in `file` (ascending).
-fn find_all(file: &Path, needle: &[u8]) -> Vec<usize> {
-    let bytes = std::fs::read(file).expect("read file");
-    bytes
-        .windows(needle.len())
-        .enumerate()
-        .filter(|(_, window)| *window == needle)
-        .map(|(at, _)| at)
-        .collect()
-}
-
 /// The bytes at a capture's span, stamped from live scan output.
 fn capture_bytes(dir: &Path, path: &str, cap: &Value) -> Vec<u8> {
     let start = cap["start_byte"].as_u64().expect("start") as usize;
     let end = cap["end_byte"].as_u64().expect("end") as usize;
     std::fs::read(dir.join(path)).expect("read file")[start..end].to_vec()
-}
-
-/// The capture report row for `symbol`, from one match.
-fn capture(match_value: &Value, symbol: &str) -> Value {
-    match_value["captures"]
-        .as_array()
-        .expect("captures")
-        .iter()
-        .find(|c| c["symbol"] == symbol)
-        .cloned()
-        .unwrap_or(Value::Null)
 }
 
 /// Every do-block def clause, def/defp keyword captured: a `call` whose
