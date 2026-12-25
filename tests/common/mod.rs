@@ -11,6 +11,23 @@ pub fn bin() -> &'static str {
     env!("CARGO_BIN_EXE_janitor")
 }
 
+/// Strip `data.stats.wall_ms` from a scan envelope for byte comparison
+/// (ADR-0016: wall-clock is the only field allowed to vary across thread
+/// counts); asserts the field exists before stripping it. Extracted
+/// verbatim from the determinism fences.
+pub fn strip_wall(raw: &str) -> String {
+    let mut envelope: serde_json::Value =
+        serde_json::from_str(raw).unwrap_or_else(|err| panic!("not JSON: {err}"));
+    assert!(
+        envelope["data"]["stats"]["wall_ms"].as_u64().is_some(),
+        "wall_ms must exist (and be stripped for comparison)"
+    );
+    envelope["data"]["stats"]["wall_ms"].take();
+    serde_json::to_string(&envelope).expect("re-serialize")
+}
+
+/// One `janitor` invocation in `dir` (env-isolated: the XDG override
+/// cannot leak this machine's config into the global-layer assertions).
 pub fn janitor(dir: &Path, args: &[&str]) -> (Option<i32>, Value) {
     let out = Command::new(bin())
         .current_dir(dir)
