@@ -18,7 +18,7 @@ use janitor_prime::error::{JanitorError, VfsError};
 use janitor_prime::orchestrator::Session;
 use janitor_prime::scan::ScanParams;
 mod common;
-use common::bin;
+use common::{bin, strip_wall};
 
 /// One `janitor apply` invocation over an inline payload, under a pinned
 /// rayon thread count; returns (exit code, stdout).
@@ -502,18 +502,6 @@ fn apply_json_is_byte_identical_across_rayon_thread_counts() {
         one.path().display().to_string().as_str(),
         &eight.path().display().to_string(),
     );
-
-    let strip_wall = |raw: &str| -> String {
-        let mut envelope: serde_json::Value =
-            serde_json::from_str(raw).unwrap_or_else(|err| panic!("not JSON: {err}"));
-        assert!(
-            envelope["data"]["stats"]["wall_ms"].as_u64().is_some(),
-            "wall_ms must exist (and be stripped for comparison)"
-        );
-        envelope["data"]["stats"]["wall_ms"].take();
-        serde_json::to_string(&envelope).expect("re-serialize")
-    };
-
     let (code_one, out_one) = apply_bin(1, &payload, &[]);
     let (code_eight, out_eight) = apply_bin(8, &payload_eight, &[]);
     assert_eq!(code_one, Some(0), "{}", out_one);

@@ -7,6 +7,9 @@
 
 use std::process::Command;
 
+mod common;
+use common::strip_wall;
+
 fn corpus() -> tempfile::TempDir {
     let tmp = tempfile::tempdir().expect("tempdir");
     // Enough files that both 1 and 8 threads have real work to partition,
@@ -51,17 +54,6 @@ fn scan_json_is_byte_identical_across_rayon_thread_counts() {
     let eight = scan_with_threads(tmp.path(), 8);
 
     // wall_ms exists and is stripped: the only field allowed to vary.
-    let strip_wall = |raw: &str| -> String {
-        let mut envelope: serde_json::Value =
-            serde_json::from_str(raw).unwrap_or_else(|err| panic!("not JSON: {err}"));
-        assert!(
-            envelope["data"]["stats"]["wall_ms"].as_u64().is_some(),
-            "wall_ms must exist (and be stripped for comparison)"
-        );
-        envelope["data"]["stats"]["wall_ms"].take();
-        serde_json::to_string(&envelope).expect("re-serialize")
-    };
-
     let one_stripped = strip_wall(&one);
     let eight_stripped = strip_wall(&eight);
     assert_eq!(
@@ -103,12 +95,6 @@ fn filtered_scan_json_is_byte_identical_across_rayon_thread_counts() {
 
     let one = run(1);
     let eight = run(8);
-    let strip_wall = |raw: &str| -> String {
-        let mut envelope: serde_json::Value =
-            serde_json::from_str(raw).unwrap_or_else(|err| panic!("not JSON: {err}"));
-        envelope["data"]["stats"]["wall_ms"].take();
-        serde_json::to_string(&envelope).expect("re-serialize")
-    };
     assert_eq!(
         strip_wall(&one),
         strip_wall(&eight),
@@ -185,14 +171,6 @@ fn python_scan_json_is_byte_identical_across_rayon_thread_counts() {
         String::from_utf8_lossy(&out.stdout).into_owned()
     };
 
-    let strip_wall = |raw: &str| -> String {
-        let mut envelope: serde_json::Value =
-            serde_json::from_str(raw).unwrap_or_else(|err| panic!("not JSON: {err}"));
-        assert!(envelope["data"]["stats"]["wall_ms"].as_u64().is_some());
-        envelope["data"]["stats"]["wall_ms"].take();
-        serde_json::to_string(&envelope).expect("re-serialize")
-    };
-
     for strict in [true, false] {
         let one = strip_wall(&scan(1, strict));
         let eight = strip_wall(&scan(8, strict));
@@ -237,14 +215,6 @@ fn go_scan_json_is_byte_identical_across_rayon_thread_counts() {
         let out = cmd.arg(&root).output().expect("binary runs");
         assert_eq!(out.status.code(), Some(0), "scan under {threads} threads");
         String::from_utf8_lossy(&out.stdout).into_owned()
-    };
-
-    let strip_wall = |raw: &str| -> String {
-        let mut envelope: serde_json::Value =
-            serde_json::from_str(raw).unwrap_or_else(|err| panic!("not JSON: {err}"));
-        assert!(envelope["data"]["stats"]["wall_ms"].as_u64().is_some());
-        envelope["data"]["stats"]["wall_ms"].take();
-        serde_json::to_string(&envelope).expect("re-serialize")
     };
 
     for strict in [true, false] {
@@ -296,14 +266,6 @@ fn cpp_scan_json_is_byte_identical_across_rayon_thread_counts() {
         String::from_utf8_lossy(&out.stdout).into_owned()
     };
 
-    let strip_wall = |raw: &str| -> String {
-        let mut envelope: serde_json::Value =
-            serde_json::from_str(raw).unwrap_or_else(|err| panic!("not JSON: {err}"));
-        assert!(envelope["data"]["stats"]["wall_ms"].as_u64().is_some());
-        envelope["data"]["stats"]["wall_ms"].take();
-        serde_json::to_string(&envelope).expect("re-serialize")
-    };
-
     for strict in [true, false] {
         let one = strip_wall(&scan(1, strict));
         let eight = strip_wall(&scan(8, strict));
@@ -352,14 +314,6 @@ fn typescript_scan_json_is_byte_identical_across_rayon_thread_counts() {
         let out = cmd.arg(&root).output().expect("binary runs");
         assert_eq!(out.status.code(), Some(0), "scan under {threads} threads");
         String::from_utf8_lossy(&out.stdout).into_owned()
-    };
-
-    let strip_wall = |raw: &str| -> String {
-        let mut envelope: serde_json::Value =
-            serde_json::from_str(raw).unwrap_or_else(|err| panic!("not JSON: {err}"));
-        assert!(envelope["data"]["stats"]["wall_ms"].as_u64().is_some());
-        envelope["data"]["stats"]["wall_ms"].take();
-        serde_json::to_string(&envelope).expect("re-serialize")
     };
 
     for strict in [true, false] {

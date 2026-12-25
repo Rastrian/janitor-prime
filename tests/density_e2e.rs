@@ -10,21 +10,7 @@ use std::process::Command;
 
 use serde_json::Value;
 mod common;
-use common::bin;
-
-fn janitor(dir: &Path, args: &[&str]) -> (Option<i32>, Value) {
-    let out = Command::new(bin())
-        .current_dir(dir)
-        .env("XDG_CONFIG_HOME", dir.join("xdg-absent"))
-        .args(args)
-        .output()
-        .expect("binary runs");
-    let stdout = String::from_utf8_lossy(&out.stdout);
-    (
-        out.status.code(),
-        serde_json::from_str(&stdout).unwrap_or(Value::Null),
-    )
-}
+use common::{bin, janitor};
 
 fn code_of(envelope: &Value) -> &str {
     envelope["error"]["code"].as_str().unwrap_or("<no code>")
